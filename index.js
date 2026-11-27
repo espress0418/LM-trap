@@ -8,8 +8,7 @@ const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.MessageContent,
-        GatewayIntentBits.GuildMembers
+        GatewayIntentBits.MessageContent
     ]
 });
 
@@ -41,15 +40,8 @@ function hasExcludedRole(member, guildSettings) {
 async function sendTrapDm(message, guildSettings, actionLabel) {
     const ownerId = message.guild.ownerId;
     let contactMentions = `👑 서버 주인: <@${ownerId}>`;
-    const admins = message.guild.members.cache
-        .filter(member => member.permissions.has('Administrator') && !member.user.bot && member.id !== ownerId)
-        .map(member => `<@${member.id}>`);
 
-    if (admins.length > 0) {
-        contactMentions += `\n🛠️ 관리자 목록: ${admins.slice(0, 4).join(', ')}`;
-    }
-
-    const dmText = (guildSettings.dmMessage || '**{server}** 서버의 스팸 트랩에 메세지를 남겨 {action} 처리되었습니다.\n복구를 원하시면 서버 주인 또는 관리자에게 DM으로 문의부탁드립니다.')
+    const dmText = (guildSettings.dmMessage || '**{server}** 서버의 스팸 트랩에 메세지를 남겨 {action} 처리되었습니다.\n복구를 원하시면 서버 주인에게 DM으로 문의 부탁드립니다.')
         .replaceAll('{server}', message.guild.name)
         .replaceAll('{action}', actionLabel);
 
@@ -86,19 +78,38 @@ async function sendLog(message, guildSettings, actionLabel, success, error) {
 async function applyPunishment(message, guildSettings) {
     const punishment = guildSettings.punishment || 'ban';
 
-    if (punishment === 'delete') {
-        await message.delete().catch(() => null);
-        return '메시지 삭제';
-    }
-
     if (punishment === 'kick') {
-        await message.member.kick('스팸 트랩(spam-trap) 채널에 메시지 작성');
-        return '킥';
+        await message.guild.members.ban(message.author.id, {
+            reason: '스팸 트랩(spam-trap) 채널에 메시지 작성 (소프트 밴/추방)',
+            deleteMessageSeconds: 3600
+        });
+        await message.guild.members.unban(message.author.id, '스팸 트랩 추방(소프트 밴) 처리에 따른 차단 해제');
+        return '서버 추방';
     }
 
     if (punishment === 'timeout') {
-        await message.delete().catch(() => null);
         await message.member.timeout(60 * 60 * 1000, '스팸 트랩(spam-trap) 채널에 메시지 작성');
+
+        const oneHourAgo = Date.now() - (60 * 60 * 1000);
+        const textChannels = message.guild.channels.cache.filter(ch => ch.isTextBased());
+
+        for (const [, channel] of textChannels) {
+            try {
+                const messages = await channel.messages.fetch({ limit: 100 });
+                const userMessages = messages.filter(
+                    m => m.author.id === message.author.id && m.createdTimestamp >= oneHourAgo
+                );
+
+                if (userMessages.size >= 2) {
+                    await channel.bulkDelete(userMessages, true);
+                } else if (userMessages.size === 1) {
+                    await userMessages.first().delete();
+                }
+            } catch {
+
+            }
+        }
+
         return '타임아웃 1시간';
     }
 
@@ -106,7 +117,7 @@ async function applyPunishment(message, guildSettings) {
         reason: '스팸 트랩(spam-trap) 채널에 메시지 작성',
         deleteMessageSeconds: 3600
     });
-    return '밴';
+    return '서버 차단';
 }
 
 client.on('messageCreate', async (message) => {
@@ -119,12 +130,9 @@ client.on('messageCreate', async (message) => {
         if (message.member && message.member.permissions.has(PermissionsBitField.Flags.Administrator)) return;
         if (message.member && hasExcludedRole(message.member, guildSettings)) return;
 
-        let actionLabel = guildSettings.punishment === 'kick' ? '킥' : guildSettings.punishment === 'timeout' ? '타임아웃 1시간' : guildSettings.punishment === 'delete' ? '메시지 삭제' : '밴';
+        let actionLabel = guildSettings.punishment === 'kick' ? '서버 추방' : guildSettings.punishment === 'timeout' ? '타임아웃 1시간' : '서버 차단';
 
         try {
-            if (guildSettings.punishment !== 'delete') {
-                await sendTrapDm(message, guildSettings, actionLabel).catch(e => console.error('조치 대상 유저에게 DM을 보내지 못했습니다:', e));
-            }
             actionLabel = await applyPunishment(message, guildSettings);
             await sendLog(message, guildSettings, actionLabel, true, null);
             console.log(`[트랩 작동] ${message.guild.name} 서버에서 ${message.author.tag} ${actionLabel} 완료.`);

@@ -13,10 +13,11 @@
 
 사용자가 해킹을 당해 스팸 메시지를 도배하다 '런천미트트랩' 에 의해 서버에서 차단당했을 경우 계정 및 데이터 구제를 위해 복구 지침을 DM으로 전송합니다.
 
-`/트랩 설정`
+`/채널 설정`
 - 서버 최상단에 트랩을 설치합니다.
-- 관리자를 제외한 모든 유저를 대상으로 해당 채널에 메시지를 전송할 시 1시간 동안의 메시지 삭제와 함께 **즉시 서버에서 차단됩니다.**
-`/트랩 해제`
+- 관리자를 제외한 모든 유저를 대상으로 해당 채널에 메시지를 전송할 시 1시간 동안의 메시지 삭제와 함께 **즉시 서버에서 차단됩니다.** (단, 패널 설정에 따라 달라질 수 있습니다.)
+- 트랩 채널이 설치된 상태에서 다시 한 번 사용 시 **트랩 채널 패널로 이동합니다.**
+`/채널 해제`
 - 서버에 활성화된 트랩 기능을 모두 해제합니다.
 
 이 외의 기능 및 명령어는 공식 페이지를 참조해주세요.
@@ -40,14 +41,14 @@
 ### 주요 링크
 📮 Support Server: [ __**https://discord.gg/kScuRkTcPp**__ ]
 
-📄 Official Docs: [ __**https://adofai-mentoring-forum.notion.site/3870b076835d8074b546fe2f6596c099**__ ]
+📄 Official Docs: [ __**https://e2press0.notion.site/3870b076835d8074b546fe2f6596c099**__ ]
 
 👾 Github (here): [ __**https://github.com/espress0418/LM-trap/tree/main**__ ]
 
 
-이용약관: [ __**https://adofai-mentoring-forum.notion.site/3870b076835d807d8a61d4bf3971b358**__ ]
+이용약관: [ __**https://e2press0.notion.site/3870b076835d807d8a61d4bf3971b358**__ ]
 
-개인정보 처리방침: [ __**https://adofai-mentoring-forum.notion.site/3870b076835d807e8701fbe94d184d3a**__ ]
+개인정보 처리방침: [ __**https://e2press0.notion.site/3870b076835d807e8701fbe94d184d3a**__ ]
 
 ### 정보
 
@@ -55,13 +56,14 @@
 - Discord: `@espress_0.`
 - Contact: `formatkim123@gmail.com`
 
-디스코드 봇 운영 및 제공: **AMF Content Team**
+디스코드 봇 운영 및 제공: **런천미트트랩 팀**
+- 김포맷 `@espress_0.`
 - B `@bxulasdf`
 
 봇 호스팅: **Oracle ARM Ampere A1**
 
 디스코드 봇 '런천미트트랩'은 인공지능 서비스 Google Gemini를 활용하여 제작되었습니다.
 
-Latest Update: 2026. 06. 28.
+Latest Update: 2026. 11. 27.
 
-Version: v1.0.2
+Version: v2.1.0
