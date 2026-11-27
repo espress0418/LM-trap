@@ -47,7 +47,7 @@ function normalizeGuildSettings(settings) {
 }
 
 function punishmentLabel(value) {
-    return { ban: '서버 차단', kick: '서버 추방', timeout: '타임아웃 1시간', delete: '메시지만 삭제' }[value] || '서버 차단';
+    return { ban: '서버 차단', kick: '서버 추방', timeout: '타임아웃 1시간'}[value] || '서버 차단';
 }
 
 async function refreshTrapMessage(client, guildId) {
@@ -83,7 +83,7 @@ function panelEmbed(interaction, settings) {
         .setColor(0xED4245)
         .addFields(
             { name: '트랩 채널', value: `<#${settings.channelId}>`, inline: true },
-            { name: '처벌 방식', value: punishmentLabel(settings.punishment), inline: true },
+            { name: '조치 방식', value: punishmentLabel(settings.punishment), inline: true },
             { name: '로그 채널', value: logChannel, inline: true },
             { name: '제외 역할', value: excludedRoles, inline: false }
         )
@@ -99,7 +99,7 @@ function mainPanel(interaction, settings) {
             { label: '설정 상태 보기', value: 'status', emoji: '👁️', description: '현재 설정을 다시 표시합니다' },
             { label: '안내 문구 변경', value: 'warning_message', emoji: '📝', description: '트랩 채널 안내 문구를 수정합니다' },
             { label: 'DM 문구 변경', value: 'dm_message', emoji: '📨', description: '조치된 유저에게 보낼 문구를 수정합니다' },
-            { label: '처벌 방식 변경', value: 'punishment', emoji: '🔨', description: '서버 차단, 서버 추방, 1시간 타임아웃 중 선택합니다' },
+            { label: '조치 방식 변경', value: 'punishment', emoji: '🔨', description: '서버 차단, 서버 추방, 1시간 타임아웃 중 선택합니다' },
             { label: '제외 역할 설정', value: 'excluded_roles', emoji: '🚫', description: '조치에서 제외할 역할을 지정합니다' },
             { label: '로그 채널 설정', value: 'log_channel', emoji: '📋', description: '작동 기록을 보낼 채널을 지정합니다' },
             { label: '트랩 기능 해제', value: 'disable', emoji: '❌', description: '트랩 채널과 설정을 삭제합니다' }
@@ -219,7 +219,7 @@ async function handleMenu(interaction) {
     if (value === 'warning_message') return await showTextModal(interaction, settings, 'warning');
     if (value === 'dm_message') return await showTextModal(interaction, settings, 'dm');
     if (value === 'punishment') return await interaction.update({ content: '처벌 방식을 선택하세요.', embeds: [], components: [punishmentRow(settings), backRow()] });
-    if (value === 'excluded_roles') return await interaction.update({ content: '트랩 처벌에서 제외할 역할을 선택하세요.\n선택하지 않고 제출하면 제외 역할이 비워집니다.', embeds: [], components: [roleRow(settings), backRow()] });
+    if (value === 'excluded_roles') return await interaction.update({ content: '트랩 조치에서 제외할 역할을 선택하세요.\n선택하지 않고 제출하면 제외 역할이 비워집니다.', embeds: [], components: [roleRow(settings), backRow()] });
     if (value === 'log_channel') return await interaction.update({ content: '로그 채널을 선택하세요.', embeds: [], components: [...logRows(settings), backRow()] });
     if (value === 'disable') return await interaction.update({ content: '트랩 기능을 해제하고 생성된 채널과 카테고리를 삭제할까요?', embeds: [], components: [disableRow()] });
 }
