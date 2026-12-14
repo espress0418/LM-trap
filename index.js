@@ -51,13 +51,24 @@ async function sendTrapDm(message, guildSettings, actionLabel) {
         .setColor(0xFF0000)
         .setTimestamp();
 
-    await message.author.send({ embeds: [dmEmbed] });
+    try {
+        await message.author.send({ embeds: [dmEmbed] });
+        return { sent: true, reason: null };
+    } catch (err) {
+        return { sent: false, reason: err?.message || 'DM 수신 불가' };
+    }
 }
 
-async function sendLog(message, guildSettings, actionLabel, success, error) {
+async function sendLog(message, guildSettings, actionLabel, success, error, dmStatus = null) {
     if (!guildSettings.logChannelId) return;
     const logChannel = await message.guild.channels.fetch(guildSettings.logChannelId).catch(() => null);
     if (!logChannel) return;
+
+    const dmFieldValue = dmStatus
+        ? (dmStatus.sent
+            ? '✅ 발송 완료'
+            : `❌ 발송 실패 (${String(dmStatus.reason).slice(0, 120)})`)
+        : '미시도';
 
     const embed = new EmbedBuilder()
         .setTitle('트랩 작동 기록')
@@ -66,7 +77,8 @@ async function sendLog(message, guildSettings, actionLabel, success, error) {
             { name: '대상', value: `${message.author.tag} (${message.author.id})`, inline: false },
             { name: '채널', value: `<#${message.channel.id}>`, inline: true },
             { name: '처리', value: actionLabel, inline: true },
-            { name: '결과', value: success ? '성공' : '실패', inline: true }
+            { name: '결과', value: success ? '성공' : '실패', inline: true },
+            { name: '복구 DM', value: dmFieldValue, inline: false }
         )
         .setTimestamp();
 
@@ -77,6 +89,8 @@ async function sendLog(message, guildSettings, actionLabel, success, error) {
 
 async function applyPunishment(message, guildSettings) {
     const punishment = guildSettings.punishment || 'ban';
+
+    await message.delete().catch(() => null);
 
     if (punishment === 'kick') {
         await message.guild.members.ban(message.author.id, {
@@ -131,13 +145,16 @@ client.on('messageCreate', async (message) => {
         if (message.member && hasExcludedRole(message.member, guildSettings)) return;
 
         let actionLabel = guildSettings.punishment === 'kick' ? '서버 추방' : guildSettings.punishment === 'timeout' ? '타임아웃 1시간' : '서버 차단';
+        let dmStatus = null;
 
         try {
+            dmStatus = await sendTrapDm(message, guildSettings, actionLabel);
+
             actionLabel = await applyPunishment(message, guildSettings);
-            await sendLog(message, guildSettings, actionLabel, true, null);
-            console.log(`[트랩 작동] ${message.guild.name} 서버에서 ${message.author.tag} ${actionLabel} 완료.`);
+            await sendLog(message, guildSettings, actionLabel, true, null, dmStatus);
+            console.log(`[트랩 작동] ${message.guild.name} 서버에서 ${message.author.tag} ${actionLabel} 완료 (DM: ${dmStatus.sent ? '성공' : '실패'}).`);
         } catch (e) {
-            await sendLog(message, guildSettings, actionLabel, false, e);
+            await sendLog(message, guildSettings, actionLabel, false, e, dmStatus);
             console.error('트랩 처리 실패:', e);
         }
     } catch (error) {
