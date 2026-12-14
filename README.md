@@ -64,6 +64,6 @@
 
 디스코드 봇 '런천미트트랩'은 인공지능 서비스 Google Gemini를 활용하여 제작되었습니다.
 
-Latest Update: 2026. 11. 27.
+Latest Update: 2026. 12. 14.
 
-Version: v2.1.0
+Version: v2.1.2
